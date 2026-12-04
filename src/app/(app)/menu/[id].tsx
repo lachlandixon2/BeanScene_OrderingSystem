@@ -9,6 +9,7 @@ import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { MenuPhoto } from '../../../components/menu/MenuPhoto';
 import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
 import { useMenu } from '../../../menu/MenuProvider';
+import { useOrderDraft } from '../../../orders/OrderProvider';
 import { getMenuItem } from '../../../services/api/menu';
 import { MenuItem } from '../../../types/api';
 import { colors } from '../../../theme/colors';
@@ -18,6 +19,7 @@ export default function MenuItemDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { snapshot } = useMenu();
   const { state: connectivityState } = useConnectivity();
+  const { items, addItem, removeItem, setQuantity } = useOrderDraft();
   const cachedItem = snapshot?.menuItems.find((item) => item.id === id) ?? null;
   const [item, setItem] = useState<MenuItem | null>(cachedItem);
   const [loading, setLoading] = useState(false);
@@ -67,6 +69,7 @@ export default function MenuItemDetailScreen() {
   }
 
   const categoryName = snapshot?.categories.find((category) => category.id === item.category)?.name;
+  const draftItem = items.find((entry) => entry.menuItem.id === item.id);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -109,6 +112,44 @@ export default function MenuItemDetailScreen() {
         {loading ? <LoadingIndicator label="Refreshing menu item..." /> : null}
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
       </AppCard>
+      {item.availability ? (
+        <AppCard style={styles.orderControls}>
+          <Text style={textStyles.subHeading}>Order quantity</Text>
+          <View style={styles.quantityRow}>
+            <AppButton
+              label="Decrease quantity"
+              variant="secondary"
+              disabled={!draftItem || draftItem.quantity <= 1}
+              onPress={() => draftItem && setQuantity(item.id, draftItem.quantity - 1)}
+              style={styles.quantityButton}
+            />
+            <Text style={styles.quantityValue}>{draftItem?.quantity ?? 1}</Text>
+            <AppButton
+              label="Increase quantity"
+              variant="secondary"
+              onPress={() => draftItem
+                ? setQuantity(item.id, draftItem.quantity + 1)
+                : addItem(item)}
+              style={styles.quantityButton}
+            />
+          </View>
+          {draftItem ? (
+            <View style={styles.orderActions}>
+              <AppButton
+                label="Remove from order"
+                variant="secondary"
+                onPress={() => removeItem(item.id)}
+              />
+              <AppButton
+                label="Review order"
+                onPress={() => router.push('/(app)/order')}
+              />
+            </View>
+          ) : (
+            <AppButton label="Add to order" onPress={() => addItem(item)} />
+          )}
+        </AppCard>
+      ) : null}
       <AppButton label="Back to menu" onPress={() => router.back()} variant="secondary" />
     </ScrollView>
   );
@@ -122,4 +163,15 @@ const styles = StyleSheet.create({
   section: { gap: theme.spacing.xs },
   sectionTitle: { color: colors.beanMidBlue, fontFamily: theme.fonts.bold, fontSize: 16 },
   errorText: { color: colors.danger, fontFamily: theme.fonts.bold, fontSize: 13 },
+  orderControls: { gap: theme.spacing.md },
+  quantityRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
+  quantityButton: { flex: 1 },
+  quantityValue: {
+    minWidth: 40,
+    textAlign: 'center',
+    color: colors.beanDarkBlue,
+    fontFamily: theme.fonts.bold,
+    fontSize: 20,
+  },
+  orderActions: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
 });

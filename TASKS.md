@@ -282,27 +282,27 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 7: Order Creation
 
-- [ ] **TASK-036 - Create order-entry state**
+- [x] **TASK-036 - Create order-entry state**
   - Priority: P0
   - Dependencies: TASK-027, TASK-033
   - Store selected table and selected menu items.
   - Store quantity and optional dietary, special-request and note fields.
   - Preserve state through recoverable validation and API errors.
 
-- [ ] **TASK-037 - Add order item controls**
+- [x] **TASK-037 - Add order item controls**
   - Priority: P0
   - Dependencies: TASK-036
   - Allow positive whole-number quantities.
   - Prevent unavailable menu items from being added.
   - Provide accessible add, remove and quantity controls.
 
-- [ ] **TASK-038 - Build order review**
+- [x] **TASK-038 - Build order review**
   - Priority: P0
   - Dependencies: TASK-036, TASK-037
   - Review table, item quantities and request fields before submission.
   - Do not display or send client-calculated unit prices or totals.
 
-- [ ] **TASK-039 - Submit order creation**
+- [x] **TASK-039 - Submit order creation**
   - Priority: P0
   - Dependencies: TASK-013, TASK-026, TASK-036, TASK-038
   - Submit `POST /orders` with table ID and `OrderItemInput` records.
@@ -310,7 +310,7 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
   - Prevent duplicate submissions.
   - Confirm success only after API acknowledgement.
 
-- [ ] **TASK-040 - Handle order creation conflicts**
+- [x] **TASK-040 - Handle order creation conflicts**
   - Priority: P0
   - Dependencies: TASK-039
   - Display one-active-order conflict information clearly.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { router } from 'expo-router';
 
 import { AppButton } from '../../components/ui/AppButton';
 import { AppCard } from '../../components/ui/AppCard';
@@ -133,7 +134,7 @@ export default function TablesScreen() {
           <AppButton
             label={selectedTable ? `Continue with Table ${selectedTable.tableNumber}` : 'Select a table to continue'}
             disabled={!selectedTable}
-            onPress={() => undefined}
+            onPress={() => router.push('/(app)/order')}
           />
         </View>
       }

@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { LoadingIndicator } from '../components/ui/LoadingIndicator';
 import { ConnectivityProvider, useConnectivity } from '../connectivity/ConnectivityProvider';
 import { MenuProvider } from '../menu/MenuProvider';
+import { OrderProvider } from '../orders/OrderProvider';
 import { TableProvider } from '../tables/TableProvider';
 import { colors } from '../theme/colors';
 import { theme } from '../theme/theme';
@@ -64,9 +65,11 @@ export default function RootLayout() {
     <ConnectivityProvider>
       <AuthProvider>
         <TableProvider>
-          <MenuProvider>
-            <RootNavigation />
-          </MenuProvider>
+          <OrderProvider>
+            <MenuProvider>
+              <RootNavigation />
+            </MenuProvider>
+          </OrderProvider>
         </TableProvider>
       </AuthProvider>
     </ConnectivityProvider>
