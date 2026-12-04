@@ -8,6 +8,7 @@ type ConfirmationDialogProps = {
   title: string;
   message: string;
   confirmLabel: string;
+  confirmBusy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -17,6 +18,7 @@ export function ConfirmationDialog({
   title,
   message,
   confirmLabel,
+  confirmBusy = false,
   onConfirm,
   onCancel,
 }: ConfirmationDialogProps) {
@@ -28,7 +30,12 @@ export function ConfirmationDialog({
           <Text style={styles.message}>{message}</Text>
           <View style={styles.actions}>
             <AppButton label="Cancel" variant="secondary" onPress={onCancel} style={styles.button} />
-            <AppButton label={confirmLabel} onPress={onConfirm} style={styles.button} />
+            <AppButton
+              label={confirmBusy ? `${confirmLabel}ing...` : confirmLabel}
+              onPress={onConfirm}
+              busy={confirmBusy}
+              style={styles.button}
+            />
           </View>
         </View>
       </View>

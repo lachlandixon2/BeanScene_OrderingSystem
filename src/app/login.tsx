@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,8 +21,10 @@ export default function LoginScreen() {
   const [passwordError, setPasswordError] = useState<string>();
   const [error, setError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
+  const submissionInProgress = useRef(false);
 
   const submit = async () => {
+    if (submissionInProgress.current) return;
     setError(undefined);
     setEmailError(undefined);
     setPasswordError(undefined);
@@ -33,6 +35,7 @@ export default function LoginScreen() {
     setPasswordError(nextPasswordError);
     if (nextEmailError || nextPasswordError) return;
 
+    submissionInProgress.current = true;
     setSubmitting(true);
     try {
       await login({ email: email.trim(), password });
@@ -47,6 +50,7 @@ export default function LoginScreen() {
         setError('Unable to log in. Please try again.');
       }
     } finally {
+      submissionInProgress.current = false;
       setSubmitting(false);
     }
   };

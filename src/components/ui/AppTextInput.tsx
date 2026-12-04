@@ -16,6 +16,8 @@ export function AppTextInput({ label, error, style, ...props }: AppTextInputProp
         style={[styles.input, error ? styles.inputError : null, style]}
         placeholderTextColor={colors.textMuted}
         accessibilityLabel={label}
+        accessibilityHint={error}
+        accessibilityState={{ disabled: props.editable === false }}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>

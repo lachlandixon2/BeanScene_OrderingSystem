@@ -460,21 +460,21 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 13: Validation and User Experience
 
-- [ ] **TASK-061 - Implement responsive tablet layouts**
+- [x] **TASK-061 - Implement responsive tablet layouts**
   - Priority: P0
   - Dependencies: TASK-005, TASK-007
   - Support small and large Android tablets.
   - Support portrait and landscape orientations.
   - Keep forms, dialogs and actions usable at each size.
 
-- [ ] **TASK-062 - Complete loading, empty and error states**
+- [x] **TASK-062 - Complete loading, empty and error states**
   - Priority: P0
   - Dependencies: TASK-007
   - Add states to menu, table, order, staff, category and report views.
   - Preserve recoverable form input.
   - Avoid broad catches or silent failures.
 
-- [ ] **TASK-063 - Add accessible labels and contrast**
+- [x] **TASK-063 - Add accessible labels and contrast**
   - Priority: P1
   - Dependencies: TASK-005, TASK-007
   - Add accessibility labels to controls.
@@ -482,20 +482,20 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
   - Avoid colour-only status or availability communication.
   - Limit all-caps copy to short labels and headings.
 
-- [ ] **TASK-064 - Prevent accidental duplicate actions**
+- [x] **TASK-064 - Prevent accidental duplicate actions**
   - Priority: P0
   - Dependencies: TASK-007
   - Disable or guard pending login, create, update and delete actions.
   - Avoid duplicate order submissions.
 
-- [ ] **TASK-065 - Improve retry and slow-network behaviour**
+- [x] **TASK-065 - Improve retry and slow-network behaviour**
   - Priority: P2
   - Dependencies: TASK-009, TASK-021
   - Provide a documented timeout.
   - Add retry affordances for recoverable network failures.
   - Avoid repeated retries or excessive API calls.
 
-- [ ] **TASK-066 - Review user-facing copy**
+- [x] **TASK-066 - Review user-facing copy**
   - Priority: P2
   - Dependencies: TASK-061, TASK-062
   - Use concise Australian English.

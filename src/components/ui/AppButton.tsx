@@ -7,22 +7,25 @@ type AppButtonProps = {
   onPress: () => void;
   variant?: 'primary' | 'secondary';
   disabled?: boolean;
+  busy?: boolean;
   style?: ViewStyle;
 };
 
-export function AppButton({ label, onPress, variant = 'primary', disabled = false, style }: AppButtonProps) {
+export function AppButton({ label, onPress, variant = 'primary', disabled = false, busy = false, style }: AppButtonProps) {
   const isPrimary = variant === 'primary';
+  const unavailable = disabled || busy;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      disabled={disabled}
+      accessibilityState={{ disabled: unavailable, busy }}
+      disabled={unavailable}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         isPrimary ? styles.primary : styles.secondary,
         pressed && styles.pressed,
-        disabled && styles.disabled,
+        unavailable && styles.disabled,
         style,
       ]}
     >
@@ -41,7 +44,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.md,
   },
-  primary: { backgroundColor: colors.beanLightBlue, borderColor: colors.beanLightBlue },
+  primary: { backgroundColor: colors.beanMidBlue, borderColor: colors.beanMidBlue },
   secondary: { backgroundColor: colors.white, borderColor: colors.beanLightBlue },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.45 },

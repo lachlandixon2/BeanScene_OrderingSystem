@@ -8,6 +8,7 @@ import { AppCard } from '../../../components/ui/AppCard';
 import { AppTextInput } from '../../../components/ui/AppTextInput';
 import { ConfirmationDialog } from '../../../components/ui/ConfirmationDialog';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
+import { RetryableError } from '../../../components/ui/RetryableError';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
 import { ApiError } from '../../../services/api/errors';
@@ -225,7 +226,13 @@ export default function OrderDetailScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={textStyles.headingLarge}>Order details</Text>
       {loading && !order ? <LoadingIndicator label="Loading order..." /> : null}
-      {error ? <AppCard style={styles.errorCard}><Text style={styles.errorText} accessibilityRole="alert">{error}</Text></AppCard> : null}
+      {error ? (
+        <RetryableError
+          message={error}
+          onRetry={() => void loadOrder()}
+          disabled={loading || saving || connectivityState !== 'connected'}
+        />
+      ) : null}
       {connectivityState !== 'connected' ? (
         <Text style={styles.errorText}>Order details and actions are unavailable while offline.</Text>
       ) : null}

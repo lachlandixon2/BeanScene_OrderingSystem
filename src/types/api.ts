@@ -133,21 +133,21 @@ export type TableStatus = 'Available' | 'Occupied' | 'Reserved' | 'Out of servic
 
 export interface Table {
   id: string;
-  tableNumber: number;
+  tableCode: string;
   section: string;
   capacity: number;
   status: TableStatus;
 }
 
 export interface TableCreate {
-  tableNumber: number;
+  tableCode: string;
   section: string;
   capacity: number;
   status: TableStatus;
 }
 
 export interface TablePatch {
-  tableNumber?: number;
+  tableCode?: string;
   section?: string;
   capacity?: number;
   status?: TableStatus;

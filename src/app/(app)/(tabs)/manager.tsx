@@ -8,7 +8,10 @@ import { AppButton } from '../../../components/ui/AppButton';
 import { AppTextInput } from '../../../components/ui/AppTextInput';
 import { ConfirmationDialog } from '../../../components/ui/ConfirmationDialog';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
+import { RetryableError } from '../../../components/ui/RetryableError';
+import { EmptyState } from '../../../components/ui/EmptyState';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { useResponsiveLayout } from '../../../hooks/useResponsiveLayout';
 import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
 import { ApiError } from '../../../services/api/errors';
 import {
@@ -71,6 +74,7 @@ function isValidDateOnly(value: string): boolean {
 export default function ManagerScreen() {
   const { staff } = useAuth();
   const { state: connectivityState } = useConnectivity();
+  const { contentPadding, maxContentWidth } = useResponsiveLayout();
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [categoryName, setCategoryName] = useState('');
@@ -677,10 +681,27 @@ export default function ManagerScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.content,
+        {
+          alignSelf: 'center',
+          maxWidth: maxContentWidth,
+          width: '100%',
+          padding: contentPadding,
+        },
+      ]}
+    >
       <Text style={textStyles.headingLarge}>Order reports</Text>
       {reportLoading ? <LoadingIndicator label="Loading order report..." /> : null}
-      {reportError ? <Text style={styles.errorText}>{reportError}</Text> : null}
+      {reportError ? (
+        <RetryableError
+          message={reportError}
+          onRetry={() => void loadOrderReport()}
+          disabled={reportLoading || connectivityState !== 'connected'}
+        />
+      ) : null}
       {connectivityState !== 'connected' ? (
         <Text style={styles.errorText}>Reports are unavailable while offline.</Text>
       ) : null}
@@ -783,7 +804,13 @@ export default function ManagerScreen() {
 
       <Text style={textStyles.headingLarge}>Staff administration</Text>
       {staffLoading ? <LoadingIndicator label="Loading staff..." /> : null}
-      {staffError ? <Text style={styles.errorText}>{staffError}</Text> : null}
+      {staffError ? (
+        <RetryableError
+          message={staffError}
+          onRetry={() => void loadStaff(staffPage)}
+          disabled={staffLoading || connectivityState !== 'connected'}
+        />
+      ) : null}
       {connectivityState !== 'connected' ? (
         <Text style={styles.errorText}>Staff changes are unavailable while offline.</Text>
       ) : null}
@@ -881,6 +908,9 @@ export default function ManagerScreen() {
             />
           </AppCard>
         ))}
+        {!staffLoading && staffAccounts.length === 0 && connectivityState === 'connected' ? (
+          <EmptyState title="No staff accounts" message="Create a staff account to get started." />
+        ) : null}
       </View>
       {staffPagination.totalPages > 1 ? (
         <View style={styles.paginationRow}>
@@ -911,13 +941,20 @@ export default function ManagerScreen() {
           ? `Delete ${selectedStaff.name}? This cannot be undone.`
           : 'Delete this staff account?'}
         confirmLabel="Delete"
+        confirmBusy={staffSaving}
         onConfirm={() => void confirmStaffDelete()}
         onCancel={() => setStaffDeleteVisible(false)}
       />
 
       <Text style={textStyles.headingLarge}>Category administration</Text>
       {categoryLoading ? <LoadingIndicator label="Loading categories..." /> : null}
-      {categoryError ? <Text style={styles.errorText}>{categoryError}</Text> : null}
+      {categoryError ? (
+        <RetryableError
+          message={categoryError}
+          onRetry={() => void loadCategories(categoryPage)}
+          disabled={categoryLoading || connectivityState !== 'connected'}
+        />
+      ) : null}
       {connectivityState !== 'connected' ? (
         <Text style={styles.errorText}>Category changes are unavailable while offline.</Text>
       ) : null}
@@ -994,6 +1031,9 @@ export default function ManagerScreen() {
             />
           </AppCard>
         ))}
+        {!categoryLoading && categories.length === 0 && connectivityState === 'connected' ? (
+          <EmptyState title="No categories" message="Create a category to organise menu items." />
+        ) : null}
       </View>
       {categoryPagination.totalPages > 1 ? (
         <View style={styles.paginationRow}>
@@ -1024,13 +1064,20 @@ export default function ManagerScreen() {
           ? `Delete ${selectedCategory.name}? This cannot be undone.`
           : 'Delete this category?'}
         confirmLabel="Delete"
+        confirmBusy={categorySaving}
         onConfirm={() => void confirmCategoryDelete()}
         onCancel={() => setCategoryDeleteVisible(false)}
       />
 
       <Text style={textStyles.headingLarge}>Menu item administration</Text>
       {menuLoading ? <LoadingIndicator label="Loading menu items..." /> : null}
-      {menuError ? <Text style={styles.errorText}>{menuError}</Text> : null}
+      {menuError ? (
+        <RetryableError
+          message={menuError}
+          onRetry={() => void loadMenuItems(menuPage)}
+          disabled={menuLoading || connectivityState !== 'connected'}
+        />
+      ) : null}
       {connectivityState !== 'connected' ? (
         <Text style={styles.errorText}>Menu item changes are unavailable while offline.</Text>
       ) : null}
@@ -1200,6 +1247,9 @@ export default function ManagerScreen() {
             </AppCard>
           );
         })}
+        {!menuLoading && menuItems.length === 0 && connectivityState === 'connected' ? (
+          <EmptyState title="No menu items" message="Create a menu item to add it to the menu." />
+        ) : null}
       </View>
       {menuPagination.totalPages > 1 ? (
         <View style={styles.paginationRow}>
@@ -1230,6 +1280,7 @@ export default function ManagerScreen() {
           ? `Delete ${selectedMenuItem.name}? This cannot be undone.`
           : 'Delete this menu item?'}
         confirmLabel="Delete"
+        confirmBusy={menuSaving}
         onConfirm={() => void confirmMenuDelete()}
         onCancel={() => setMenuDeleteVisible(false)}
       />

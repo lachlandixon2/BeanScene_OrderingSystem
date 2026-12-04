@@ -8,6 +8,7 @@ import { AppCard } from '../../../components/ui/AppCard';
 import { AppTextInput } from '../../../components/ui/AppTextInput';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
+import { RetryableError } from '../../../components/ui/RetryableError';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
 import { listOrders } from '../../../services/api/orders';
@@ -142,7 +143,13 @@ export default function OrdersScreen() {
             ) : null}
           </View>
           {loading ? <LoadingIndicator label="Loading orders..." /> : null}
-          {error ? <Text style={styles.errorText} accessibilityRole="alert">{error}</Text> : null}
+          {error ? (
+            <RetryableError
+              message={error}
+              onRetry={() => void loadOrders(page)}
+              disabled={loading || connectivityState !== 'connected'}
+            />
+          ) : null}
           {connectivityState !== 'connected' ? (
             <Text style={styles.errorText}>Connect to the service to view live orders.</Text>
           ) : null}

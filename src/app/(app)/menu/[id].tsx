@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppCard } from '../../../components/ui/AppCard';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
+import { RetryableError } from '../../../components/ui/RetryableError';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { MenuPhoto } from '../../../components/menu/MenuPhoto';
 import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
@@ -58,7 +59,22 @@ export default function MenuItemDetailScreen() {
     return (
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         {loading ? <LoadingIndicator label="Loading menu item..." /> : null}
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error ? (
+          <RetryableError
+            message={error}
+            onRetry={() => {
+              if (id && connectivityState === 'connected') {
+                setLoading(true);
+                setError(null);
+                void getMenuItem(id)
+                  .then(setItem)
+                  .catch((caught) => setError(caught instanceof Error ? caught.message : 'Unable to load menu item.'))
+                  .finally(() => setLoading(false));
+              }
+            }}
+            disabled={loading || connectivityState !== 'connected'}
+          />
+        ) : null}
         <AppCard>
           <Text style={textStyles.subHeading}>Menu item unavailable</Text>
           <Text style={textStyles.bodyLarge}>This item is not in the cached menu.</Text>

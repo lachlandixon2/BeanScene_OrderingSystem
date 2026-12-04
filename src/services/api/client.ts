@@ -3,6 +3,10 @@ import { ErrorEnvelope, SuccessEnvelope } from '../../types/api';
 import { ApiError, ApiErrorKind } from './errors';
 import { getConnectivityState } from '../../connectivity/connectivityStore';
 
+// Every API request has a 15-second timeout. Callers may override it explicitly
+// for unusually large uploads or reports; retries should remain user initiated.
+export const API_REQUEST_TIMEOUT_MS = 15000;
+
 export interface ApiRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -95,7 +99,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 15000);
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? API_REQUEST_TIMEOUT_MS);
 
   let response: globalThis.Response;
   try {

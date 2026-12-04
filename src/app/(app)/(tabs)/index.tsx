@@ -15,6 +15,7 @@ import { AppCard } from '../../../components/ui/AppCard';
 import { AppTextInput } from '../../../components/ui/AppTextInput';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
+import { RetryableError } from '../../../components/ui/RetryableError';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
 import { useMenu } from '../../../menu/MenuProvider';
@@ -50,7 +51,9 @@ export default function StaffScreen() {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
   const loadingRequest = useRef<string | null>(null);
+  const logoutInProgress = useRef(false);
 
   const filteredSnapshotItems = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -247,7 +250,13 @@ export default function StaffScreen() {
             </View>
           ) : null}
           {loading ? <LoadingIndicator label="Loading menu..." /> : null}
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          {error ? (
+            <RetryableError
+              message={error}
+              onRetry={() => void loadMenuPage(1, true)}
+              disabled={loading || connectivityState !== 'connected'}
+            />
+          ) : null}
           {retrievalError ? <Text style={styles.errorText}>{retrievalError}</Text> : null}
           {!snapshot && connectivityState === 'disconnected' ? (
             <EmptyState
@@ -275,7 +284,20 @@ export default function StaffScreen() {
             <Text style={textStyles.bodyLarge}>
               {staff?.role === 'manager' ? 'Manager and staff access' : 'Staff access'}
             </Text>
-            <AppButton label="Log out" variant="secondary" onPress={() => void logout()} />
+            <AppButton
+              label={loggingOut ? 'Logging out...' : 'Log out'}
+              variant="secondary"
+              busy={loggingOut}
+              onPress={() => {
+                if (logoutInProgress.current) return;
+                logoutInProgress.current = true;
+                setLoggingOut(true);
+                void logout().finally(() => {
+                  logoutInProgress.current = false;
+                  setLoggingOut(false);
+                });
+              }}
+            />
           </AppCard>
         </View>
       }

@@ -7,6 +7,7 @@ import { AppCard } from '../../components/ui/AppCard';
 import { AppTextInput } from '../../components/ui/AppTextInput';
 import { ConfirmationDialog } from '../../components/ui/ConfirmationDialog';
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
+import { RetryableError } from '../../components/ui/RetryableError';
 import { useConnectivity } from '../../connectivity/ConnectivityProvider';
 import { useOrderDraft } from '../../orders/OrderProvider';
 import { createOrder } from '../../services/api/orders';
@@ -126,7 +127,7 @@ export default function OrderReviewScreen() {
         <Text style={textStyles.subHeading}>Table</Text>
         {selectedTable ? (
           <Text style={textStyles.bodyLarge}>
-            Table {selectedTable.tableNumber} - {selectedTable.section}
+            Table {selectedTable.tableCode} - {selectedTable.section}
           </Text>
         ) : (
           <Text style={styles.errorText}>No table selected.</Text>
@@ -228,6 +229,13 @@ export default function OrderReviewScreen() {
               label="Choose another table"
               variant="secondary"
               onPress={resolveConflict}
+            />
+          ) : null}
+          {!conflict ? (
+            <RetryableError
+              message="The order could not be submitted."
+              onRetry={() => void submitOrder()}
+              disabled={submitting || connectivityState !== 'connected'}
             />
           ) : null}
         </AppCard>
