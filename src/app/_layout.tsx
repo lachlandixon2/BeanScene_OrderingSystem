@@ -6,12 +6,18 @@ import {
 } from '@expo-google-fonts/open-sans';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { LoadingIndicator } from '../components/ui/LoadingIndicator';
+import { ConnectivityProvider, useConnectivity } from '../connectivity/ConnectivityProvider';
+import { MenuProvider } from '../menu/MenuProvider';
+import { colors } from '../theme/colors';
+import { theme } from '../theme/theme';
 
 function RootNavigation() {
   const { staff, isRestoring } = useAuth();
+  const { state: connectivityState } = useConnectivity();
   const segments = useSegments();
   const router = useRouter();
   const [fontsLoaded] = useFonts({
@@ -36,17 +42,48 @@ function RootNavigation() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="login" />
-      <Stack.Screen name="(app)" />
-    </Stack>
+    <View style={styles.container}>
+      {connectivityState === 'disconnected' ? (
+        <View style={styles.offlineNotice} accessibilityRole="alert">
+          <Text style={styles.offlineText}>Offline - server operations are unavailable</Text>
+        </View>
+      ) : null}
+      <View style={styles.navigation}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="login" />
+          <Stack.Screen name="(app)" />
+        </Stack>
+      </View>
+    </View>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootNavigation />
-    </AuthProvider>
+    <ConnectivityProvider>
+      <AuthProvider>
+        <MenuProvider>
+          <RootNavigation />
+        </MenuProvider>
+      </AuthProvider>
+    </ConnectivityProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
+  navigation: { flex: 1 },
+  offlineNotice: {
+    backgroundColor: '#FFF4CC',
+    borderBottomColor: '#D6A700',
+    borderBottomWidth: 1,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+  },
+  offlineText: {
+    color: '#6B5200',
+    fontFamily: theme.fonts.bold,
+    fontSize: 13,
+    textAlign: 'center',
+  },
+});

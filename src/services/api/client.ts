@@ -1,6 +1,7 @@
 import { apiConfig, getApiConfigurationError } from '../../config/env';
 import { ErrorEnvelope, SuccessEnvelope } from '../../types/api';
 import { ApiError, ApiErrorKind } from './errors';
+import { getConnectivityState } from '../../connectivity/connectivityStore';
 
 export interface ApiRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -78,6 +79,11 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   }
 
   const method = options.method ?? 'GET';
+  if (method !== 'GET' && getConnectivityState() === 'disconnected') {
+    throw new ApiError('Server operations are unavailable while offline. Changes are not queued.', {
+      kind: 'network',
+    });
+  }
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
 

@@ -169,20 +169,20 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 4: Connectivity and Offline Menu
 
-- [ ] **TASK-021 - Add Expo-compatible connectivity detection**
+- [x] **TASK-021 - Add Expo-compatible connectivity detection**
   - Priority: P0
   - Dependencies: TASK-001
   - Detect connected, disconnected and uncertain connectivity states.
   - Expose the state through a small shared hook or store.
 
-- [ ] **TASK-022 - Implement menu snapshot storage**
+- [x] **TASK-022 - Implement menu snapshot storage**
   - Priority: P0
   - Dependencies: TASK-014
   - Persist the latest snapshot, ETag and retrieval state locally.
   - Store categories and available menu items from the snapshot.
   - Keep the snapshot separate from server operation state.
 
-- [ ] **TASK-023 - Implement snapshot retrieval and ETag revalidation**
+- [x] **TASK-023 - Implement snapshot retrieval and ETag revalidation**
   - Priority: P0
   - Dependencies: TASK-013, TASK-022
   - Call `GET /menu-items/snapshot`.
@@ -190,21 +190,21 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
   - Keep the cache unchanged on `304`.
   - Replace snapshot and ETag on `200`.
 
-- [ ] **TASK-024 - Implement cached startup menu display**
+- [x] **TASK-024 - Implement cached startup menu display**
   - Priority: P0
   - Dependencies: TASK-021, TASK-022, TASK-023
   - Display cached data immediately when available.
   - Revalidate from the API after startup.
   - Clearly distinguish cached and live data where appropriate.
 
-- [ ] **TASK-025 - Build offline and no-cache states**
+- [x] **TASK-025 - Build offline and no-cache states**
   - Priority: P0
   - Dependencies: TASK-021, TASK-022
   - Show a persistent offline notice while disconnected.
   - Show the cached menu when one exists.
   - Show a clear first-launch no-cache state.
 
-- [ ] **TASK-026 - Block server operations offline**
+- [x] **TASK-026 - Block server operations offline**
   - Priority: P0
   - Dependencies: TASK-021
   - Block order creation and updates.
