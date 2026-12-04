@@ -422,28 +422,28 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 11: Manager Staff Administration
 
-- [ ] **TASK-055 - Build paginated staff list**
+- [x] **TASK-055 - Build paginated staff list**
   - Priority: P1
   - Dependencies: TASK-020, TASK-013
   - Call `GET /staff`.
   - Display ID, name, email and role.
   - Never display passwords or password hashes.
 
-- [ ] **TASK-056 - Implement staff create**
+- [x] **TASK-056 - Implement staff create**
   - Priority: P1
   - Dependencies: TASK-055
   - Submit `name`, `email`, `password` and optional `role`.
   - Default omitted role to `staff`.
   - Use email validation.
 
-- [ ] **TASK-057 - Implement staff detail and update**
+- [x] **TASK-057 - Implement staff detail and update**
   - Priority: P1
   - Dependencies: TASK-055
   - Support staff detail, replace and partial update operations.
   - Leave password unchanged when omitted.
   - Prevent a manager from changing their own role.
 
-- [ ] **TASK-058 - Implement staff deletion**
+- [x] **TASK-058 - Implement staff deletion**
   - Priority: P1
   - Dependencies: TASK-055
   - Call `DELETE /staff/{id}`.

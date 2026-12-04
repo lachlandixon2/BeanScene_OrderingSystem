@@ -35,11 +35,22 @@ import {
   replaceMenuItem,
 } from '../../services/api/menu';
 import {
+  createStaff,
+  deleteStaff,
+  getStaff,
+  listStaff,
+  patchStaff,
+  replaceStaff,
+} from '../../services/api/staff';
+import {
   Category,
   MenuItem,
   MenuItemCreate,
   MenuItemPatch,
   Pagination,
+  StaffAccount,
+  StaffPatch,
+  StaffRole,
   Table,
   TableStatus,
 } from '../../types/api';
@@ -83,6 +94,19 @@ export default function ManagerScreen() {
   const [menuError, setMenuError] = useState<string | null>(null);
   const [menuFieldErrors, setMenuFieldErrors] = useState<Record<string, string>>({});
   const [menuDeleteVisible, setMenuDeleteVisible] = useState(false);
+  const [staffAccounts, setStaffAccounts] = useState<StaffAccount[]>([]);
+  const [selectedStaff, setSelectedStaff] = useState<StaffAccount | null>(null);
+  const [staffName, setStaffName] = useState('');
+  const [staffEmail, setStaffEmail] = useState('');
+  const [staffPassword, setStaffPassword] = useState('');
+  const [staffRole, setStaffRole] = useState<StaffRole>('staff');
+  const [staffPagination, setStaffPagination] = useState<Pagination>(EMPTY_PAGINATION);
+  const [staffPage, setStaffPage] = useState(1);
+  const [staffLoading, setStaffLoading] = useState(false);
+  const [staffSaving, setStaffSaving] = useState(false);
+  const [staffError, setStaffError] = useState<string | null>(null);
+  const [staffFieldErrors, setStaffFieldErrors] = useState<Record<string, string>>({});
+  const [staffDeleteVisible, setStaffDeleteVisible] = useState(false);
   const [tables, setTables] = useState<Table[]>([]);
   const [selected, setSelected] = useState<Table | null>(null);
   const [tableNumber, setTableNumber] = useState('');
@@ -165,6 +189,29 @@ export default function ManagerScreen() {
     }, 0);
     return () => clearTimeout(timeout);
   }, [loadMenuItems]);
+
+  const loadStaff = useCallback(async (page: number) => {
+    if (connectivityState !== 'connected') return;
+    setStaffLoading(true);
+    setStaffError(null);
+    try {
+      const collection = await listStaff(page, 20);
+      setStaffAccounts(collection.accounts);
+      setStaffPagination(collection.pagination);
+      setStaffPage(collection.pagination.page);
+    } catch (caught) {
+      setStaffError(caught instanceof Error ? caught.message : 'Unable to load staff accounts.');
+    } finally {
+      setStaffLoading(false);
+    }
+  }, [connectivityState]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      void loadStaff(1);
+    }, 0);
+    return () => clearTimeout(timeout);
+  }, [loadStaff]);
 
   if (staff?.role !== 'manager') return <Redirect href="/(app)" />;
 
@@ -489,6 +536,134 @@ export default function ManagerScreen() {
     }
   }
 
+  function resetStaffForm() {
+    setSelectedStaff(null);
+    setStaffName('');
+    setStaffEmail('');
+    setStaffPassword('');
+    setStaffRole('staff');
+    setStaffError(null);
+    setStaffFieldErrors({});
+  }
+
+  async function selectStaff(account: StaffAccount) {
+    setStaffSaving(true);
+    setStaffError(null);
+    setStaffFieldErrors({});
+    try {
+      const detail = await getStaff(account.id);
+      setSelectedStaff(detail);
+      setStaffName(detail.name);
+      setStaffEmail(detail.email);
+      setStaffPassword('');
+      setStaffRole(detail.role);
+    } catch (caught) {
+      showStaffError(caught);
+    } finally {
+      setStaffSaving(false);
+    }
+  }
+
+  function validateStaff(requirePassword: boolean): boolean {
+    const nextErrors: Record<string, string> = {};
+    if (!staffName.trim()) nextErrors.name = 'Name is required.';
+    if (!staffEmail.trim()) {
+      nextErrors.email = 'Email is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(staffEmail.trim())) {
+      nextErrors.email = 'Enter a valid email address.';
+    }
+    if (requirePassword && !staffPassword) nextErrors.password = 'Password is required.';
+    setStaffFieldErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  }
+
+  function showStaffError(caught: unknown) {
+    if (caught instanceof ApiError) {
+      setStaffError(caught.message);
+      setStaffFieldErrors(Object.fromEntries(
+        caught.fields
+          .filter((field) => field.field)
+          .map((field) => [field.field as string, field.message]),
+      ));
+      return;
+    }
+    setStaffError(caught instanceof Error ? caught.message : 'Unable to complete the staff operation.');
+  }
+
+  async function saveStaff() {
+    if (!validateStaff(!selectedStaff)) return;
+    setStaffSaving(true);
+    setStaffError(null);
+    try {
+      if (selectedStaff) {
+        await replaceStaff(selectedStaff.id, {
+          name: staffName.trim(),
+          email: staffEmail.trim(),
+          ...(staffPassword ? { password: staffPassword } : {}),
+          role: selectedStaff.id === staff?.id ? selectedStaff.role : staffRole,
+        });
+      } else {
+        await createStaff({
+          name: staffName.trim(),
+          email: staffEmail.trim(),
+          password: staffPassword,
+          role: staffRole,
+        });
+      }
+      resetStaffForm();
+      await loadStaff(staffPage);
+      Alert.alert('Success', selectedStaff ? 'Staff account updated.' : 'Staff account created.');
+    } catch (caught) {
+      showStaffError(caught);
+    } finally {
+      setStaffSaving(false);
+    }
+  }
+
+  async function patchSelectedStaff() {
+    if (!selectedStaff || !validateStaff(false)) return;
+    const request: StaffPatch = {};
+    if (staffName.trim() !== selectedStaff.name) request.name = staffName.trim();
+    if (staffEmail.trim() !== selectedStaff.email) request.email = staffEmail.trim();
+    if (staffPassword) request.password = staffPassword;
+    if (selectedStaff.id !== staff?.id && staffRole !== selectedStaff.role) {
+      request.role = staffRole;
+    }
+    if (Object.keys(request).length === 0) {
+      setStaffError('Change at least one staff field before applying a partial update.');
+      return;
+    }
+    setStaffSaving(true);
+    setStaffError(null);
+    try {
+      await patchStaff(selectedStaff.id, request);
+      resetStaffForm();
+      await loadStaff(staffPage);
+      Alert.alert('Success', 'Staff account updated.');
+    } catch (caught) {
+      showStaffError(caught);
+    } finally {
+      setStaffSaving(false);
+    }
+  }
+
+  async function confirmStaffDelete() {
+    if (!selectedStaff) return;
+    setStaffDeleteVisible(false);
+    setStaffSaving(true);
+    setStaffError(null);
+    try {
+      await deleteStaff(selectedStaff.id);
+      resetStaffForm();
+      await loadStaff(staffPage);
+      Alert.alert('Success', 'Staff account deleted.');
+    } catch (caught) {
+      showStaffError(caught);
+    } finally {
+      setStaffSaving(false);
+    }
+  }
+
   function validate(): { tableNumber: number; capacity: number } | null {
     const parsedNumber = Number(tableNumber);
     const parsedCapacity = Number(capacity);
@@ -587,6 +762,140 @@ export default function ManagerScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Text style={textStyles.headingLarge}>Staff administration</Text>
+      {staffLoading ? <LoadingIndicator label="Loading staff..." /> : null}
+      {staffError ? <Text style={styles.errorText}>{staffError}</Text> : null}
+      {connectivityState !== 'connected' ? (
+        <Text style={styles.errorText}>Staff changes are unavailable while offline.</Text>
+      ) : null}
+
+      <AppCard style={styles.formCard}>
+        <Text style={textStyles.subHeading}>
+          {selectedStaff ? `Edit ${selectedStaff.name}` : 'Create staff account'}
+        </Text>
+        {selectedStaff ? (
+          <View style={styles.menuDetail}>
+            <Text style={styles.detailText}>ID: {selectedStaff.id}</Text>
+            <Text style={styles.detailText}>Leave password blank to keep it unchanged.</Text>
+          </View>
+        ) : null}
+        <AppTextInput
+          label="Name"
+          value={staffName}
+          onChangeText={setStaffName}
+          error={staffFieldErrors.name}
+        />
+        <AppTextInput
+          label="Email"
+          value={staffEmail}
+          onChangeText={setStaffEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          error={staffFieldErrors.email}
+        />
+        <AppTextInput
+          label={selectedStaff ? 'New password (optional)' : 'Password'}
+          value={staffPassword}
+          onChangeText={setStaffPassword}
+          secureTextEntry
+          error={staffFieldErrors.password}
+        />
+        <View style={styles.statusRow}>
+          <Text style={styles.statusLabel}>Role</Text>
+          <StatusBadge label={staffRole} />
+        </View>
+        {selectedStaff?.id === staff?.id ? (
+          <Text style={styles.detailText}>Your own role cannot be changed.</Text>
+        ) : (
+          <AppButton
+            label={`Change role: ${staffRole}`}
+            variant="secondary"
+            onPress={() => setStaffRole((current) => current === 'staff' ? 'manager' : 'staff')}
+          />
+        )}
+        <View style={styles.actions}>
+          <AppButton
+            label={staffSaving ? 'Saving...' : selectedStaff ? 'Replace staff' : 'Create staff'}
+            disabled={staffSaving || connectivityState !== 'connected'}
+            onPress={() => void saveStaff()}
+            style={styles.actionButton}
+          />
+          {selectedStaff ? (
+            <>
+              <AppButton
+                label="Partial update"
+                variant="secondary"
+                disabled={staffSaving || connectivityState !== 'connected'}
+                onPress={() => void patchSelectedStaff()}
+                style={styles.actionButton}
+              />
+              <AppButton
+                label="Delete"
+                variant="secondary"
+                disabled={staffSaving || connectivityState !== 'connected' || selectedStaff.id === staff?.id}
+                onPress={() => setStaffDeleteVisible(true)}
+                style={styles.actionButton}
+              />
+              <AppButton
+                label="Cancel edit"
+                variant="secondary"
+                onPress={resetStaffForm}
+                style={styles.actionButton}
+              />
+            </>
+          ) : null}
+        </View>
+      </AppCard>
+
+      <View style={styles.list}>
+        {staffAccounts.map((account) => (
+          <AppCard key={account.id}>
+            <Text style={textStyles.subHeading}>{account.name}</Text>
+            <Text style={styles.detailText}>ID: {account.id}</Text>
+            <Text style={styles.detailText}>Email: {account.email}</Text>
+            <Text style={styles.detailText}>Role: {account.role}</Text>
+            <AppButton
+              label="View and edit"
+              variant={selectedStaff?.id === account.id ? 'primary' : 'secondary'}
+              onPress={() => void selectStaff(account)}
+              disabled={staffSaving || connectivityState !== 'connected'}
+            />
+          </AppCard>
+        ))}
+      </View>
+      {staffPagination.totalPages > 1 ? (
+        <View style={styles.paginationRow}>
+          <AppButton
+            label="Previous"
+            variant="secondary"
+            disabled={staffLoading || staffPage <= 1}
+            onPress={() => void loadStaff(staffPage - 1)}
+            style={styles.actionButton}
+          />
+          <Text style={styles.paginationText}>
+            Page {staffPagination.page} of {staffPagination.totalPages}
+          </Text>
+          <AppButton
+            label="Next"
+            variant="secondary"
+            disabled={staffLoading || staffPage >= staffPagination.totalPages}
+            onPress={() => void loadStaff(staffPage + 1)}
+            style={styles.actionButton}
+          />
+        </View>
+      ) : null}
+
+      <ConfirmationDialog
+        visible={staffDeleteVisible}
+        title="Delete staff account"
+        message={selectedStaff
+          ? `Delete ${selectedStaff.name}? This cannot be undone.`
+          : 'Delete this staff account?'}
+        confirmLabel="Delete"
+        onConfirm={() => void confirmStaffDelete()}
+        onCancel={() => setStaffDeleteVisible(false)}
+      />
+
       <Text style={textStyles.headingLarge}>Category administration</Text>
       {categoryLoading ? <LoadingIndicator label="Loading categories..." /> : null}
       {categoryError ? <Text style={styles.errorText}>{categoryError}</Text> : null}
