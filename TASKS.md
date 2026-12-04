@@ -214,42 +214,42 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 5: Menu Browsing
 
-- [ ] **TASK-027 - Build the menu list**
+- [x] **TASK-027 - Build the menu list**
   - Priority: P0
   - Dependencies: TASK-007, TASK-013, TASK-024
   - Retrieve menu items from `GET /menu-items`.
   - Display name, price, category, availability, tags and photo.
   - Use a tablet-appropriate scrollable grid or list.
 
-- [ ] **TASK-028 - Add category browsing**
+- [x] **TASK-028 - Add category browsing**
   - Priority: P0
   - Dependencies: TASK-013, TASK-027
   - Get categories from `GET /categories`.
   - Filter menu items using the API `category` parameter.
   - Preserve a clear All Categories option.
 
-- [ ] **TASK-029 - Add menu search and filters**
+- [x] **TASK-029 - Add menu search and filters**
   - Priority: P1
   - Dependencies: TASK-027
   - Add `search`, `dietary`, `allergen`, `availability`, `sortBy` and `sortOrder`.
   - Send only documented values and parameters.
   - Add loading and empty states.
 
-- [ ] **TASK-030 - Add menu item detail view**
+- [x] **TASK-030 - Add menu item detail view**
   - Priority: P0
   - Dependencies: TASK-027
   - Display description, photo, price, tags and notes.
   - Display availability clearly.
   - Prevent unavailable items from being added to an order.
 
-- [ ] **TASK-031 - Add menu image fallbacks**
+- [x] **TASK-031 - Add menu image fallbacks**
   - Priority: P1
   - Dependencies: TASK-027
   - Load only documented `photoUrl` values.
   - Show a styled fallback for missing or failed images.
   - Do not implement photo uploads.
 
-- [ ] **TASK-032 - Add paginated menu loading**
+- [x] **TASK-032 - Add paginated menu loading**
   - Priority: P1
   - Dependencies: TASK-027
   - Respect `page`, `limit`, `total` and `totalPages`.
