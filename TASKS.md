@@ -116,21 +116,21 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 3: Authentication and Session
 
-- [ ] **TASK-014 - Create secure token storage**
+- [x] **TASK-014 - Create secure token storage**
   - Priority: P0
   - Dependencies: TASK-002
   - Use an Expo-compatible secure storage package.
   - Store only the access token and required authenticated staff identity.
   - Never store tokens in plain application storage.
 
-- [ ] **TASK-015 - Create authentication state**
+- [x] **TASK-015 - Create authentication state**
   - Priority: P0
   - Dependencies: TASK-013, TASK-014
   - Store the authenticated staff ID, name, email and role.
   - Expose login, logout and session-restoration actions.
   - Preserve a clear unauthenticated state.
 
-- [ ] **TASK-016 - Build the login screen**
+- [x] **TASK-016 - Build the login screen**
   - Priority: P0
   - Dependencies: TASK-007, TASK-013, TASK-015
   - Add email and password fields.
@@ -138,28 +138,28 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
   - Validate required fields before the request.
   - Add loading, validation and actionable authentication error states.
 
-- [ ] **TASK-017 - Store the login session**
+- [x] **TASK-017 - Store the login session**
   - Priority: P0
   - Dependencies: TASK-014, TASK-015, TASK-016
   - Save the access token securely.
   - Store API-provided staff information.
   - Support `Bearer` token type and `expiresIn`.
 
-- [ ] **TASK-018 - Restore existing sessions**
+- [x] **TASK-018 - Restore existing sessions**
   - Priority: P0
   - Dependencies: TASK-014, TASK-015
   - Restore a valid saved session at startup.
   - Handle missing or rejected sessions.
   - Clear invalid sessions and return to login.
 
-- [ ] **TASK-019 - Implement logout**
+- [x] **TASK-019 - Implement logout**
   - Priority: P0
   - Dependencies: TASK-015, TASK-016
   - Call `POST /auth/logout` where appropriate.
   - Clear local token and application state regardless of API acknowledgement.
   - Return to login.
 
-- [ ] **TASK-020 - Configure role-aware navigation**
+- [x] **TASK-020 - Configure role-aware navigation**
   - Priority: P0
   - Dependencies: TASK-015
   - Show staff functionality for `staff`.

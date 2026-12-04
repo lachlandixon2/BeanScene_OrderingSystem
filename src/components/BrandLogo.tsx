@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Circle, Svg, Text as SvgText } from 'react-native-svg';
 import { colors } from '../theme/colors';
 

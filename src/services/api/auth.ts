@@ -16,5 +16,6 @@ export async function login(request: LoginRequest): Promise<LoginResult> {
 export async function logout(): Promise<void> {
   await apiRequest<SuccessEnvelope<Record<string, never>>>('/auth/logout', {
     method: 'POST',
+    protected: true,
   });
 }
