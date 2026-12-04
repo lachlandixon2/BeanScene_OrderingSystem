@@ -1,0 +1,15 @@
+export const colors = {
+  beanDarkBlue: '#083944',
+  beanMidBlue: '#2F6672',
+  beanLightBlue: '#4AA1B5',
+  white: '#FFFFFF',
+  beanGold: '#EBC136',
+  beanPaleGold: '#F8E8B5',
+  beanDarkGold: '#CC9E09',
+  beanLightGrey: '#E0E0E0',
+  danger: '#B42318',
+  success: '#287D3C',
+  warning: '#8A5A00',
+  textMuted: '#4F696F',
+  surface: '#F7FBFC',
+} as const;

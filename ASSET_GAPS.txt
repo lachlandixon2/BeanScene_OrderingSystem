@@ -1,0 +1,6 @@
+Bean Scene branding asset gap
+
+The supplied corporate style guide PDF is a reference document, and no separate production-quality
+primary or secondary logo files were included. The SVG assets in assets/branding are clear,
+text-based brand placeholders created for development. Replace them with approved logo exports
+before release while preserving the style guide's whitespace and tablet logo sizing guidance.
