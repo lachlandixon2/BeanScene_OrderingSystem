@@ -70,14 +70,14 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 2: API Foundation
 
-- [ ] **TASK-008 - Generate or define shared API TypeScript types**
+- [x] **TASK-008 - Generate or define shared API TypeScript types**
   - Priority: P0
   - Dependencies: TASK-002
   - Align types with `api-docs.json`.
   - Define response envelopes, pagination, staff, category, menu, table, order and report types.
   - Avoid duplicate or manually drifting API definitions.
 
-- [ ] **TASK-009 - Build the central API client**
+- [x] **TASK-009 - Build the central API client**
   - Priority: P0
   - Dependencies: TASK-003, TASK-008
   - Read the configured API origin.
@@ -86,7 +86,7 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
   - Set JSON content types for JSON request bodies.
   - Support request bodies, query parameters, headers and network timeouts.
 
-- [ ] **TASK-010 - Implement API response handling**
+- [x] **TASK-010 - Implement API response handling**
   - Priority: P0
   - Dependencies: TASK-009
   - Parse success envelopes containing `success`, `message` and `data`.
@@ -94,20 +94,20 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
   - Distinguish network failures, malformed responses and HTTP response failures.
   - Do not expose stack traces or raw server details.
 
-- [ ] **TASK-011 - Implement status-code handling**
+- [x] **TASK-011 - Implement status-code handling**
   - Priority: P0
   - Dependencies: TASK-010
   - Clear the local session and navigate to login on `401`.
   - Display a permission message on `403`.
   - Display validation, not-found, conflict and server-error states appropriately.
 
-- [ ] **TASK-012 - Add API health integration**
+- [x] **TASK-012 - Add API health integration**
   - Priority: P2
   - Dependencies: TASK-009
   - Add `GET /` to a small health or configuration check.
   - Use the result only for app diagnostics or connectivity feedback.
 
-- [ ] **TASK-013 - Create endpoint service modules**
+- [x] **TASK-013 - Create endpoint service modules**
   - Priority: P0
   - Dependencies: TASK-009
   - Create authentication, staff, category, menu, table, order and report service functions.
