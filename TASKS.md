@@ -272,14 +272,6 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
   - Indicate unavailable or occupied tables.
   - Prevent an order from proceeding without a selected table.
 
-- [x] **TASK-035 - Build manager table administration**
-  - Priority: P1
-  - Dependencies: TASK-020, TASK-033
-  - Add create, detail, replace, partial update and delete operations.
-  - Validate positive table number and capacity.
-  - Require confirmation for deletion.
-  - Display uniqueness and referenced-record conflicts clearly.
-
 ## Phase 7: Order Creation
 
 - [x] **TASK-036 - Create order-entry state**
@@ -452,14 +444,14 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 12: Manager Reports
 
-- [ ] **TASK-059 - Build order report screen**
+- [x] **TASK-059 - Build order report screen**
   - Priority: P1
   - Dependencies: TASK-020, TASK-013
   - Call `GET /reports/orders`.
   - Display `inProgressCount`, `completedCount` and `matchingOrderCount`.
   - Display matching orders.
 
-- [ ] **TASK-060 - Add report filters**
+- [x] **TASK-060 - Add report filters**
   - Priority: P1
   - Dependencies: TASK-059
   - Add `startDate`, `endDate`, `createdBy`, `table` and `status`.
