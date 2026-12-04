@@ -15,6 +15,8 @@ export default function AppTabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Staff', tabBarLabel: 'Staff' }} />
       <Tabs.Screen name="menu/[id]" options={{ title: 'Menu Item', href: null }} />
       <Tabs.Screen name="order" options={{ title: 'New Order', href: null }} />
+      <Tabs.Screen name="orders" options={{ title: 'Orders', tabBarLabel: 'Orders' }} />
+      <Tabs.Screen name="orders/[id]" options={{ title: 'Order Details', href: null }} />
       <Tabs.Screen name="tables" options={{ title: 'Tables', tabBarLabel: 'Tables' }} />
       <Tabs.Screen
         name="manager"

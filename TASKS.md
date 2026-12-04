@@ -319,49 +319,49 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 8: Order Viewing and Fulfilment
 
-- [ ] **TASK-041 - Build order list**
+- [x] **TASK-041 - Build order list**
   - Priority: P0
   - Dependencies: TASK-013
   - Call `GET /orders`.
   - Support `page`, `limit`, `status`, `table` and `createdBy` filters.
   - Respect staff ownership and manager-wide access.
 
-- [ ] **TASK-042 - Build order detail**
+- [x] **TASK-042 - Build order detail**
   - Priority: P0
   - Dependencies: TASK-041
   - Call `GET /orders/{id}`.
   - Display table, creator, status, dates, items, requests and API-provided prices.
   - Display the supplied `completedAt` when present.
 
-- [ ] **TASK-043 - Add manual refresh and screen return refresh**
+- [x] **TASK-043 - Add manual refresh and screen return refresh**
   - Priority: P0
   - Dependencies: TASK-041
   - Add a clear manual refresh action.
   - Refresh order data when the order screen is re-entered.
   - Avoid excessive timed requests.
 
-- [ ] **TASK-044 - Build the kitchen or fulfilment presentation**
+- [x] **TASK-044 - Build the kitchen or fulfilment presentation**
   - Priority: P0
   - Dependencies: TASK-042
   - Highlight table, order time, status, quantities and request information.
   - Use exact status values and clear text alongside status colours.
   - Keep common actions easily reachable on tablets.
 
-- [ ] **TASK-045 - Implement permitted status transitions**
+- [x] **TASK-045 - Implement permitted status transitions**
   - Priority: P0
   - Dependencies: TASK-013, TASK-041
   - Submit `PATCH /orders/{id}/status`.
   - Present transitions only according to API permissions and workflow.
   - Display workflow `409` conflicts clearly.
 
-- [ ] **TASK-046 - Implement order cancellation**
+- [x] **TASK-046 - Implement order cancellation**
   - Priority: P0
   - Dependencies: TASK-013, TASK-041
   - Submit `POST /orders/{id}/cancel`.
   - Require confirmation.
   - Respect ownership and workflow rules.
 
-- [ ] **TASK-047 - Implement active order editing**
+- [x] **TASK-047 - Implement active order editing**
   - Priority: P1
   - Dependencies: TASK-013, TASK-041
   - Submit `PATCH /orders/{id}` only for active orders.
