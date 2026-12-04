@@ -26,7 +26,23 @@ import {
   patchCategory,
   replaceCategory,
 } from '../../services/api/categories';
-import { Category, Pagination, Table, TableStatus } from '../../types/api';
+import {
+  createMenuItem,
+  deleteMenuItem,
+  getMenuItem,
+  listMenuItems,
+  patchMenuItem,
+  replaceMenuItem,
+} from '../../services/api/menu';
+import {
+  Category,
+  MenuItem,
+  MenuItemCreate,
+  MenuItemPatch,
+  Pagination,
+  Table,
+  TableStatus,
+} from '../../types/api';
 import { colors } from '../../theme/colors';
 import { textStyles, theme } from '../../theme/theme';
 
@@ -47,6 +63,26 @@ export default function ManagerScreen() {
   const [categoryError, setCategoryError] = useState<string | null>(null);
   const [categoryFieldErrors, setCategoryFieldErrors] = useState<Record<string, string>>({});
   const [categoryDeleteVisible, setCategoryDeleteVisible] = useState(false);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [menuCategories, setMenuCategories] = useState<Category[]>([]);
+  const [selectedMenuItem, setSelectedMenuItem] = useState<MenuItem | null>(null);
+  const [menuName, setMenuName] = useState('');
+  const [menuDescription, setMenuDescription] = useState('');
+  const [menuPrice, setMenuPrice] = useState('');
+  const [menuCategory, setMenuCategory] = useState('');
+  const [menuPhotoUrl, setMenuPhotoUrl] = useState('');
+  const [menuAllergenTags, setMenuAllergenTags] = useState('');
+  const [menuAllergenNotes, setMenuAllergenNotes] = useState('');
+  const [menuDietaryTags, setMenuDietaryTags] = useState('');
+  const [menuDietaryNotes, setMenuDietaryNotes] = useState('');
+  const [menuAvailability, setMenuAvailability] = useState(true);
+  const [menuPagination, setMenuPagination] = useState<Pagination>(EMPTY_PAGINATION);
+  const [menuPage, setMenuPage] = useState(1);
+  const [menuLoading, setMenuLoading] = useState(false);
+  const [menuSaving, setMenuSaving] = useState(false);
+  const [menuError, setMenuError] = useState<string | null>(null);
+  const [menuFieldErrors, setMenuFieldErrors] = useState<Record<string, string>>({});
+  const [menuDeleteVisible, setMenuDeleteVisible] = useState(false);
   const [tables, setTables] = useState<Table[]>([]);
   const [selected, setSelected] = useState<Table | null>(null);
   const [tableNumber, setTableNumber] = useState('');
@@ -102,6 +138,33 @@ export default function ManagerScreen() {
     }, 0);
     return () => clearTimeout(timeout);
   }, [loadCategories]);
+
+  const loadMenuItems = useCallback(async (page: number) => {
+    if (connectivityState !== 'connected') return;
+    setMenuLoading(true);
+    setMenuError(null);
+    try {
+      const [menuCollection, categoryCollection] = await Promise.all([
+        listMenuItems({ page, limit: 20 }),
+        listCategories(1, 50),
+      ]);
+      setMenuItems(menuCollection.menuItems);
+      setMenuPagination(menuCollection.pagination);
+      setMenuPage(menuCollection.pagination.page);
+      setMenuCategories(categoryCollection.categories);
+    } catch (caught) {
+      setMenuError(caught instanceof Error ? caught.message : 'Unable to load menu items.');
+    } finally {
+      setMenuLoading(false);
+    }
+  }, [connectivityState]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      void loadMenuItems(1);
+    }, 0);
+    return () => clearTimeout(timeout);
+  }, [loadMenuItems]);
 
   if (staff?.role !== 'manager') return <Redirect href="/(app)" />;
 
@@ -233,6 +296,196 @@ export default function ManagerScreen() {
       showCategoryError(caught);
     } finally {
       setCategorySaving(false);
+    }
+  }
+
+  function resetMenuForm() {
+    setSelectedMenuItem(null);
+    setMenuName('');
+    setMenuDescription('');
+    setMenuPrice('');
+    setMenuCategory('');
+    setMenuPhotoUrl('');
+    setMenuAllergenTags('');
+    setMenuAllergenNotes('');
+    setMenuDietaryTags('');
+    setMenuDietaryNotes('');
+    setMenuAvailability(true);
+    setMenuError(null);
+    setMenuFieldErrors({});
+  }
+
+  async function selectMenuItem(menuItem: MenuItem) {
+    setMenuSaving(true);
+    setMenuError(null);
+    setMenuFieldErrors({});
+    try {
+      const detail = await getMenuItem(menuItem.id);
+      setSelectedMenuItem(detail);
+      setMenuName(detail.name);
+      setMenuDescription(detail.description ?? '');
+      setMenuPrice(String(detail.price));
+      setMenuCategory(detail.category);
+      setMenuPhotoUrl(detail.photoUrl ?? '');
+      setMenuAllergenTags(detail.allergens.tags?.join(', ') ?? '');
+      setMenuAllergenNotes(detail.allergens.notes ?? '');
+      setMenuDietaryTags(detail.dietaryRequirements.tags?.join(', ') ?? '');
+      setMenuDietaryNotes(detail.dietaryRequirements.notes ?? '');
+      setMenuAvailability(detail.availability);
+    } catch (caught) {
+      showMenuError(caught);
+    } finally {
+      setMenuSaving(false);
+    }
+  }
+
+  function showMenuError(caught: unknown) {
+    if (caught instanceof ApiError) {
+      setMenuError(caught.message);
+      setMenuFieldErrors(Object.fromEntries(
+        caught.fields
+          .filter((field) => field.field)
+          .map((field) => [field.field as string, field.message]),
+      ));
+      return;
+    }
+    setMenuError(caught instanceof Error ? caught.message : 'Unable to complete the menu item operation.');
+  }
+
+  function parseTagList(value: string): string[] | undefined {
+    const tags = value.split(',').map((tag) => tag.trim()).filter(Boolean);
+    return tags.length > 0 ? tags : undefined;
+  }
+
+  function validateMenu(): { price: number } | null {
+    const price = Number(menuPrice);
+    const nextErrors: Record<string, string> = {};
+    if (!menuName.trim()) nextErrors.name = 'Menu item name is required.';
+    if (!Number.isFinite(price) || price < 0) nextErrors.price = 'Price must be zero or greater.';
+    if (!menuCategory.trim()) nextErrors.category = 'A category is required.';
+    else if (!/^[a-fA-F0-9]{24}$/.test(menuCategory)) {
+      nextErrors.category = 'Category must be a valid 24-character ID.';
+    } else if (!menuCategories.some((category) => category.id === menuCategory)) {
+      nextErrors.category = 'The selected category could not be found.';
+    }
+    setMenuFieldErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0 ? { price } : null;
+  }
+
+  function menuCreateRequest(price: number): MenuItemCreate {
+    const allergens = {
+      ...(parseTagList(menuAllergenTags) ? { tags: parseTagList(menuAllergenTags) } : {}),
+      ...(menuAllergenNotes.trim() ? { notes: menuAllergenNotes.trim() } : {}),
+    };
+    const dietaryRequirements = {
+      ...(parseTagList(menuDietaryTags) ? { tags: parseTagList(menuDietaryTags) } : {}),
+      ...(menuDietaryNotes.trim() ? { notes: menuDietaryNotes.trim() } : {}),
+    };
+    return {
+      name: menuName.trim(),
+      ...(menuDescription.trim() ? { description: menuDescription.trim() } : {}),
+      price,
+      category: menuCategory,
+      ...(menuPhotoUrl.trim() ? { photoUrl: menuPhotoUrl.trim() } : {}),
+      ...(Object.keys(allergens).length ? { allergens } : {}),
+      ...(Object.keys(dietaryRequirements).length ? { dietaryRequirements } : {}),
+      availability: menuAvailability,
+    };
+  }
+
+  async function saveMenuItem() {
+    const values = validateMenu();
+    if (!values) return;
+    const replacing = selectedMenuItem !== null;
+    setMenuSaving(true);
+    setMenuError(null);
+    try {
+      const request = menuCreateRequest(values.price);
+      if (replacing && selectedMenuItem) {
+        await replaceMenuItem(selectedMenuItem.id, request);
+      } else {
+        await createMenuItem(request);
+      }
+      resetMenuForm();
+      await loadMenuItems(menuPage);
+      Alert.alert('Success', replacing ? 'Menu item replaced.' : 'Menu item created.');
+    } catch (caught) {
+      showMenuError(caught);
+    } finally {
+      setMenuSaving(false);
+    }
+  }
+
+  async function patchSelectedMenuItem() {
+    if (!selectedMenuItem) return;
+    const values = validateMenu();
+    if (!values) return;
+    const request: MenuItemPatch = {};
+    if (menuName.trim() !== selectedMenuItem.name) request.name = menuName.trim();
+    if (menuDescription.trim() !== (selectedMenuItem.description ?? '')) {
+      request.description = menuDescription.trim() ? menuDescription.trim() : null;
+    }
+    if (values.price !== selectedMenuItem.price) request.price = values.price;
+    if (menuCategory !== selectedMenuItem.category) request.category = menuCategory;
+    if (menuPhotoUrl.trim() !== (selectedMenuItem.photoUrl ?? '')) {
+      request.photoUrl = menuPhotoUrl.trim() ? menuPhotoUrl.trim() : null;
+    }
+    if (menuAvailability !== selectedMenuItem.availability) {
+      request.availability = menuAvailability;
+    }
+
+    const allergenTags = parseTagList(menuAllergenTags);
+    const allergenNotes = menuAllergenNotes.trim();
+    if (JSON.stringify(allergenTags ?? []) !== JSON.stringify(selectedMenuItem.allergens.tags ?? [])
+      || allergenNotes !== (selectedMenuItem.allergens.notes ?? '')) {
+      request.allergens = {
+        ...(allergenTags ? { tags: allergenTags } : {}),
+        ...(allergenNotes ? { notes: allergenNotes } : {}),
+      };
+    }
+
+    const dietaryTags = parseTagList(menuDietaryTags);
+    const dietaryNotes = menuDietaryNotes.trim();
+    if (JSON.stringify(dietaryTags ?? []) !== JSON.stringify(selectedMenuItem.dietaryRequirements.tags ?? [])
+      || dietaryNotes !== (selectedMenuItem.dietaryRequirements.notes ?? '')) {
+      request.dietaryRequirements = {
+        ...(dietaryTags ? { tags: dietaryTags } : {}),
+        ...(dietaryNotes ? { notes: dietaryNotes } : {}),
+      };
+    }
+
+    if (Object.keys(request).length === 0) {
+      setMenuError('Change at least one menu item field before applying a partial update.');
+      return;
+    }
+    setMenuSaving(true);
+    setMenuError(null);
+    try {
+      await patchMenuItem(selectedMenuItem.id, request);
+      resetMenuForm();
+      await loadMenuItems(menuPage);
+      Alert.alert('Success', 'Menu item updated.');
+    } catch (caught) {
+      showMenuError(caught);
+    } finally {
+      setMenuSaving(false);
+    }
+  }
+
+  async function confirmMenuDelete() {
+    if (!selectedMenuItem) return;
+    setMenuDeleteVisible(false);
+    setMenuSaving(true);
+    setMenuError(null);
+    try {
+      await deleteMenuItem(selectedMenuItem.id);
+      resetMenuForm();
+      await loadMenuItems(menuPage);
+      Alert.alert('Success', 'Menu item deleted.');
+    } catch (caught) {
+      showMenuError(caught);
+    } finally {
+      setMenuSaving(false);
     }
   }
 
@@ -447,6 +700,212 @@ export default function ManagerScreen() {
         onCancel={() => setCategoryDeleteVisible(false)}
       />
 
+      <Text style={textStyles.headingLarge}>Menu item administration</Text>
+      {menuLoading ? <LoadingIndicator label="Loading menu items..." /> : null}
+      {menuError ? <Text style={styles.errorText}>{menuError}</Text> : null}
+      {connectivityState !== 'connected' ? (
+        <Text style={styles.errorText}>Menu item changes are unavailable while offline.</Text>
+      ) : null}
+
+      <AppCard style={styles.formCard}>
+        <Text style={textStyles.subHeading}>
+          {selectedMenuItem ? `Edit ${selectedMenuItem.name}` : 'Create menu item'}
+        </Text>
+        {selectedMenuItem ? (
+          <View style={styles.menuDetail}>
+            <Text style={styles.detailText}>ID: {selectedMenuItem.id}</Text>
+            <Text style={styles.detailText}>Category ID: {selectedMenuItem.category}</Text>
+            <Text style={styles.detailText}>
+              Availability: {selectedMenuItem.availability ? 'Available' : 'Unavailable'}
+            </Text>
+          </View>
+        ) : null}
+        <AppTextInput
+          label="Name"
+          value={menuName}
+          onChangeText={setMenuName}
+          error={menuFieldErrors.name}
+        />
+        <AppTextInput
+          label="Description"
+          value={menuDescription}
+          onChangeText={setMenuDescription}
+          placeholder="Optional description"
+          multiline
+          error={menuFieldErrors.description}
+        />
+        <AppTextInput
+          label="Price"
+          value={menuPrice}
+          onChangeText={setMenuPrice}
+          keyboardType="decimal-pad"
+          placeholder="0.00"
+          error={menuFieldErrors.price}
+        />
+        <AppTextInput
+          label="Category ID"
+          value={menuCategory}
+          onChangeText={setMenuCategory}
+          placeholder="24-character category ID"
+          autoCapitalize="none"
+          error={menuFieldErrors.category}
+        />
+        {menuCategories.length ? (
+          <View style={styles.categoryChoices}>
+            {menuCategories.map((category) => (
+              <AppButton
+                key={category.id}
+                label={category.name}
+                variant={menuCategory === category.id ? 'primary' : 'secondary'}
+                onPress={() => setMenuCategory(category.id)}
+                style={styles.categoryChoice}
+              />
+            ))}
+          </View>
+        ) : null}
+        <AppTextInput
+          label="Photo URL"
+          value={menuPhotoUrl}
+          onChangeText={setMenuPhotoUrl}
+          placeholder="Optional image URL"
+          autoCapitalize="none"
+          keyboardType="url"
+          error={menuFieldErrors.photoUrl}
+        />
+        <AppTextInput
+          label="Allergen tags"
+          value={menuAllergenTags}
+          onChangeText={setMenuAllergenTags}
+          placeholder="Comma-separated tags"
+        />
+        <AppTextInput
+          label="Allergen notes"
+          value={menuAllergenNotes}
+          onChangeText={setMenuAllergenNotes}
+          placeholder="Optional allergen notes"
+          multiline
+        />
+        <AppTextInput
+          label="Dietary requirement tags"
+          value={menuDietaryTags}
+          onChangeText={setMenuDietaryTags}
+          placeholder="Comma-separated tags"
+        />
+        <AppTextInput
+          label="Dietary requirement notes"
+          value={menuDietaryNotes}
+          onChangeText={setMenuDietaryNotes}
+          placeholder="Optional dietary notes"
+          multiline
+        />
+        <View style={styles.statusRow}>
+          <Text style={styles.statusLabel}>Availability</Text>
+          <StatusBadge
+            label={menuAvailability ? 'Available' : 'Unavailable'}
+            tone={menuAvailability ? 'success' : 'danger'}
+          />
+        </View>
+        <AppButton
+          label={`Set ${menuAvailability ? 'Unavailable' : 'Available'}`}
+          variant="secondary"
+          onPress={() => setMenuAvailability((current) => !current)}
+        />
+        <View style={styles.actions}>
+          <AppButton
+            label={menuSaving ? 'Saving...' : selectedMenuItem ? 'Replace menu item' : 'Create menu item'}
+            disabled={menuSaving || connectivityState !== 'connected'}
+            onPress={() => void saveMenuItem()}
+            style={styles.actionButton}
+          />
+          {selectedMenuItem ? (
+            <>
+              <AppButton
+                label="Partial update"
+                variant="secondary"
+                disabled={menuSaving || connectivityState !== 'connected'}
+                onPress={() => void patchSelectedMenuItem()}
+                style={styles.actionButton}
+              />
+              <AppButton
+                label="Delete"
+                variant="secondary"
+                disabled={menuSaving || connectivityState !== 'connected'}
+                onPress={() => setMenuDeleteVisible(true)}
+                style={styles.actionButton}
+              />
+              <AppButton
+                label="Cancel edit"
+                variant="secondary"
+                onPress={resetMenuForm}
+                style={styles.actionButton}
+              />
+            </>
+          ) : null}
+        </View>
+      </AppCard>
+
+      <View style={styles.list}>
+        {menuItems.map((menuItem) => {
+          const categoryName = menuCategories.find((category) => category.id === menuItem.category)?.name;
+          return (
+            <AppCard key={menuItem.id}>
+              <Text style={textStyles.subHeading}>{menuItem.name}</Text>
+              <Text style={styles.detailText}>ID: {menuItem.id}</Text>
+              <Text style={styles.detailText}>Category: {categoryName ?? menuItem.category}</Text>
+              <Text style={styles.detailText}>Price: ${menuItem.price.toFixed(2)}</Text>
+              <Text style={styles.detailText}>
+                Allergens: {menuItem.allergens.tags?.join(', ') || 'None'}
+              </Text>
+              <Text style={styles.detailText}>
+                Dietary: {menuItem.dietaryRequirements.tags?.join(', ') || 'None'}
+              </Text>
+              <StatusBadge
+                label={menuItem.availability ? 'Available' : 'Unavailable'}
+                tone={menuItem.availability ? 'success' : 'danger'}
+              />
+              <AppButton
+                label="View and edit"
+                variant={selectedMenuItem?.id === menuItem.id ? 'primary' : 'secondary'}
+                onPress={() => void selectMenuItem(menuItem)}
+                disabled={menuSaving || connectivityState !== 'connected'}
+              />
+            </AppCard>
+          );
+        })}
+      </View>
+      {menuPagination.totalPages > 1 ? (
+        <View style={styles.paginationRow}>
+          <AppButton
+            label="Previous"
+            variant="secondary"
+            disabled={menuLoading || menuPage <= 1}
+            onPress={() => void loadMenuItems(menuPage - 1)}
+            style={styles.actionButton}
+          />
+          <Text style={styles.paginationText}>
+            Page {menuPagination.page} of {menuPagination.totalPages}
+          </Text>
+          <AppButton
+            label="Next"
+            variant="secondary"
+            disabled={menuLoading || menuPage >= menuPagination.totalPages}
+            onPress={() => void loadMenuItems(menuPage + 1)}
+            style={styles.actionButton}
+          />
+        </View>
+      ) : null}
+
+      <ConfirmationDialog
+        visible={menuDeleteVisible}
+        title="Delete menu item"
+        message={selectedMenuItem
+          ? `Delete ${selectedMenuItem.name}? This cannot be undone.`
+          : 'Delete this menu item?'}
+        confirmLabel="Delete"
+        onConfirm={() => void confirmMenuDelete()}
+        onCancel={() => setMenuDeleteVisible(false)}
+      />
+
       <Text style={textStyles.headingLarge}>Table administration</Text>
       {loading ? <LoadingIndicator label="Loading tables..." /> : null}
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
@@ -547,6 +1006,9 @@ const styles = StyleSheet.create({
   content: { padding: theme.spacing.xl, gap: theme.spacing.md },
   formCard: { gap: theme.spacing.md },
   detailText: { color: colors.textMuted, fontFamily: theme.fonts.regular, fontSize: 13 },
+  menuDetail: { gap: theme.spacing.xs },
+  categoryChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+  categoryChoice: { flexGrow: 1, minWidth: 140 },
   paginationRow: {
     flexDirection: 'row',
     alignItems: 'center',

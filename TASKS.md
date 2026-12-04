@@ -394,26 +394,26 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 10: Manager Menu Administration
 
-- [ ] **TASK-051 - Build manager menu item administration**
+- [x] **TASK-051 - Build manager menu item administration**
   - Priority: P1
   - Dependencies: TASK-020, TASK-027
   - Provide a manager menu list and detail view.
   - Display category ID, availability, prices and tag structures.
 
-- [ ] **TASK-052 - Implement menu item create**
+- [x] **TASK-052 - Implement menu item create**
   - Priority: P1
   - Dependencies: TASK-051
   - Submit documented create fields.
   - Validate price and category.
   - Use `photoUrl` only as a URL field; do not implement uploads.
 
-- [ ] **TASK-053 - Implement menu item replace and patch**
+- [x] **TASK-053 - Implement menu item replace and patch**
   - Priority: P1
   - Dependencies: TASK-051
   - Support `PUT /menu-items/{id}` and `PATCH /menu-items/{id}`.
   - Allow description and `photoUrl` to be cleared where supported.
 
-- [ ] **TASK-054 - Implement menu item deletion**
+- [x] **TASK-054 - Implement menu item deletion**
   - Priority: P1
   - Dependencies: TASK-051
   - Require confirmation.
