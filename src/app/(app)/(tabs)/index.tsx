@@ -9,21 +9,21 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import { useAuth } from '../../auth/AuthProvider';
-import { AppButton } from '../../components/ui/AppButton';
-import { AppCard } from '../../components/ui/AppCard';
-import { AppTextInput } from '../../components/ui/AppTextInput';
-import { EmptyState } from '../../components/ui/EmptyState';
-import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import { useConnectivity } from '../../connectivity/ConnectivityProvider';
-import { useMenu } from '../../menu/MenuProvider';
-import { listCategories } from '../../services/api/categories';
-import { listMenuItems } from '../../services/api/menu';
-import { Category, MenuItem, Pagination } from '../../types/api';
-import { colors } from '../../theme/colors';
-import { textStyles, theme } from '../../theme/theme';
-import { MenuPhoto } from '../../components/menu/MenuPhoto';
+import { useAuth } from '../../../auth/AuthProvider';
+import { AppButton } from '../../../components/ui/AppButton';
+import { AppCard } from '../../../components/ui/AppCard';
+import { AppTextInput } from '../../../components/ui/AppTextInput';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
+import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
+import { useMenu } from '../../../menu/MenuProvider';
+import { listCategories } from '../../../services/api/categories';
+import { listMenuItems } from '../../../services/api/menu';
+import { Category, MenuItem, Pagination } from '../../../types/api';
+import { colors } from '../../../theme/colors';
+import { textStyles, theme } from '../../../theme/theme';
+import { MenuPhoto } from '../../../components/menu/MenuPhoto';
 
 type AvailabilityFilter = 'all' | 'available' | 'unavailable';
 type SortBy = 'name' | 'price' | 'category';

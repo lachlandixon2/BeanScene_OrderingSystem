@@ -2,17 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 
-import { AppButton } from '../../components/ui/AppButton';
-import { AppCard } from '../../components/ui/AppCard';
-import { EmptyState } from '../../components/ui/EmptyState';
-import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import { useConnectivity } from '../../connectivity/ConnectivityProvider';
-import { listTables } from '../../services/api/tables';
-import { useTableSelection } from '../../tables/TableProvider';
-import { Pagination, Table } from '../../types/api';
-import { colors } from '../../theme/colors';
-import { textStyles, theme } from '../../theme/theme';
+import { AppButton } from '../../../components/ui/AppButton';
+import { AppCard } from '../../../components/ui/AppCard';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
+import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
+import { listTables } from '../../../services/api/tables';
+import { useTableSelection } from '../../../tables/TableProvider';
+import { Pagination, Table } from '../../../types/api';
+import { colors } from '../../../theme/colors';
+import { textStyles, theme } from '../../../theme/theme';
 
 const EMPTY_PAGINATION: Pagination = { page: 1, limit: 50, total: 0, totalPages: 1 };
 

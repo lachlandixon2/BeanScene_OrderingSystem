@@ -2,22 +2,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Redirect } from 'expo-router';
 
-import { useAuth } from '../../auth/AuthProvider';
-import { AppCard } from '../../components/ui/AppCard';
-import { AppButton } from '../../components/ui/AppButton';
-import { AppTextInput } from '../../components/ui/AppTextInput';
-import { ConfirmationDialog } from '../../components/ui/ConfirmationDialog';
-import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import { useConnectivity } from '../../connectivity/ConnectivityProvider';
-import { ApiError } from '../../services/api/errors';
+import { useAuth } from '../../../auth/AuthProvider';
+import { AppCard } from '../../../components/ui/AppCard';
+import { AppButton } from '../../../components/ui/AppButton';
+import { AppTextInput } from '../../../components/ui/AppTextInput';
+import { ConfirmationDialog } from '../../../components/ui/ConfirmationDialog';
+import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
+import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { useConnectivity } from '../../../connectivity/ConnectivityProvider';
+import { ApiError } from '../../../services/api/errors';
 import {
   createTable,
   deleteTable,
   listTables,
   patchTable,
   replaceTable,
-} from '../../services/api/tables';
+} from '../../../services/api/tables';
 import {
   createCategory,
   deleteCategory,
@@ -25,7 +25,7 @@ import {
   listCategories,
   patchCategory,
   replaceCategory,
-} from '../../services/api/categories';
+} from '../../../services/api/categories';
 import {
   createMenuItem,
   deleteMenuItem,
@@ -33,7 +33,7 @@ import {
   listMenuItems,
   patchMenuItem,
   replaceMenuItem,
-} from '../../services/api/menu';
+} from '../../../services/api/menu';
 import {
   createStaff,
   deleteStaff,
@@ -41,7 +41,7 @@ import {
   listStaff,
   patchStaff,
   replaceStaff,
-} from '../../services/api/staff';
+} from '../../../services/api/staff';
 import {
   Category,
   MenuItem,
@@ -53,9 +53,9 @@ import {
   StaffRole,
   Table,
   TableStatus,
-} from '../../types/api';
-import { colors } from '../../theme/colors';
-import { textStyles, theme } from '../../theme/theme';
+} from '../../../types/api';
+import { colors } from '../../../theme/colors';
+import { textStyles, theme } from '../../../theme/theme';
 
 const TABLE_STATUSES: TableStatus[] = ['Available', 'Occupied', 'Reserved', 'Out of service'];
 const EMPTY_PAGINATION: Pagination = { page: 1, limit: 20, total: 0, totalPages: 1 };
