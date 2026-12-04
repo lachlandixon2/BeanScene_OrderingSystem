@@ -371,21 +371,21 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 9: Manager Category Administration
 
-- [ ] **TASK-048 - Build category list and detail**
+- [x] **TASK-048 - Build category list and detail**
   - Priority: P1
   - Dependencies: TASK-020, TASK-013
   - Call `GET /categories`.
   - Support pagination.
   - Display category name and description.
 
-- [ ] **TASK-049 - Implement category create and update**
+- [x] **TASK-049 - Implement category create and update**
   - Priority: P1
   - Dependencies: TASK-048
   - Submit `POST /categories`.
   - Support `PUT` replacement and `PATCH` partial update.
   - Use only name and description fields.
 
-- [ ] **TASK-050 - Implement category deletion**
+- [x] **TASK-050 - Implement category deletion**
   - Priority: P1
   - Dependencies: TASK-048
   - Require confirmation.
