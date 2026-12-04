@@ -14,6 +14,7 @@ export default function AppTabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Staff', tabBarLabel: 'Staff' }} />
       <Tabs.Screen name="menu/[id]" options={{ title: 'Menu Item', href: null }} />
+      <Tabs.Screen name="tables" options={{ title: 'Tables', tabBarLabel: 'Tables' }} />
       <Tabs.Screen
         name="manager"
         options={{

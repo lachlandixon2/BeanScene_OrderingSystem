@@ -258,21 +258,21 @@ Tasks should generally be completed in file order. Dependencies identify tasks t
 
 ## Phase 6: Tables
 
-- [ ] **TASK-033 - Build table retrieval**
+- [x] **TASK-033 - Build table retrieval**
   - Priority: P0
   - Dependencies: TASK-013
   - Call `GET /tables`.
   - Display table number, section, capacity and status.
   - Use exact statuses: `Available`, `Occupied`, `Reserved` and `Out of service`.
 
-- [ ] **TASK-034 - Build table selection**
+- [x] **TASK-034 - Build table selection**
   - Priority: P0
   - Dependencies: TASK-007, TASK-033
   - Allow clear table selection using API table IDs.
   - Indicate unavailable or occupied tables.
   - Prevent an order from proceeding without a selected table.
 
-- [ ] **TASK-035 - Build manager table administration**
+- [x] **TASK-035 - Build manager table administration**
   - Priority: P1
   - Dependencies: TASK-020, TASK-033
   - Add create, detail, replace, partial update and delete operations.
