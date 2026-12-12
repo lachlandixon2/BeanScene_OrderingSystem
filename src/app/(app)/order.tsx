@@ -224,14 +224,6 @@ export default function OrderReviewScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.pageHeading}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back to tables"
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
-          <Text style={styles.backButtonText}>← Back to tables</Text>
-        </Pressable>
         <Text style={styles.pageTitle}>Browse the menu</Text>
         <Text style={styles.tableSubtitle}>{tableLabel}</Text>
       </View>
@@ -557,8 +549,6 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing.lg,
   },
   pageHeading: { gap: theme.spacing.xs },
-  backButton: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
-  backButtonText: { color: colors.beanMidBlue, fontFamily: theme.fonts.bold, fontSize: 14 },
   pageTitle: {
     color: colors.beanLightBlue,
     fontFamily: theme.fonts.lightHeading,
