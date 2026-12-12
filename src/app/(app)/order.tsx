@@ -15,6 +15,7 @@ import { ConfirmationDialog } from '../../components/ui/ConfirmationDialog';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LoadingIndicator } from '../../components/ui/LoadingIndicator';
 import { RetryableError } from '../../components/ui/RetryableError';
+import { MenuPhoto } from '../../components/menu/MenuPhoto';
 import { useConnectivity } from '../../connectivity/ConnectivityProvider';
 import { useMenu } from '../../menu/MenuProvider';
 import { useOrderDraft } from '../../orders/OrderProvider';
@@ -30,7 +31,7 @@ import { theme } from '../../theme/theme';
 const MENU_PAGE_SIZE = 50;
 
 function parseTags(value: string): MenuItemTags | undefined {
-  const tags = value.split(',').map((tag) => tag.trim()).filter(Boolean);
+  const tags = value.split(',').filter((tag) => tag.trim().length > 0);
   return tags.length ? { tags } : undefined;
 }
 
@@ -47,7 +48,6 @@ export default function OrderReviewScreen() {
     removeItem,
     setQuantity,
     updateItem,
-    setSpecialRequest,
     setNotes,
     clearDraft,
   } = useOrderDraft();
@@ -153,7 +153,15 @@ export default function OrderReviewScreen() {
     const request: CreateOrder = {
       table: selectedTable.id,
       items: items.map((entry) => {
-        const dietaryRequirements = entry.dietaryRequirements;
+        const dietaryTags = entry.dietaryRequirements?.tags?.map((tag) => tag.trim()).filter(Boolean);
+        const dietaryRequirements = entry.dietaryRequirements
+          ? {
+            ...(dietaryTags?.length ? { tags: dietaryTags } : {}),
+            ...(entry.dietaryRequirements.notes?.trim()
+              ? { notes: entry.dietaryRequirements.notes.trim() }
+              : {}),
+          }
+          : undefined;
         const itemSpecialRequest = entry.specialRequest?.trim();
         const itemNote = entry.note?.trim();
         return {
@@ -297,7 +305,9 @@ export default function OrderReviewScreen() {
               <Text style={styles.emptyMenu}>No menu items match your search.</Text>
             ) : null}
             {filteredItems.map((item, index) => {
-              const dietaryTags = item.dietaryRequirements.tags ?? [];
+              const dietaryTags = (item.dietaryRequirements.tags ?? [])
+                .map((tag) => tag.trim())
+                .filter((tag) => tag.length > 0 && tag.toLowerCase() !== 'string');
               return (
                 <View
                   key={item.id}
@@ -306,16 +316,40 @@ export default function OrderReviewScreen() {
                     index === filteredItems.length - 1 ? styles.lastMenuItemRow : null,
                   ]}
                 >
-                  <View style={styles.menuItemInfo}>
-                    <Text style={styles.menuItemName}>{item.name}</Text>
-                    {item.description ? (
-                      <Text style={styles.menuItemDescription}>{item.description}</Text>
-                    ) : null}
-                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`View ${item.name} details`}
+                    onPress={() => router.push({
+                      pathname: '/(app)/menu/[id]',
+                      params: { id: item.id },
+                    })}
+                    style={({ pressed }) => [
+                      styles.menuItemDetails,
+                      pressed ? styles.pressed : null,
+                    ]}
+                  >
+                    <MenuPhoto
+                      photoUrl={item.photoUrl}
+                      name={item.name}
+                      thumbnail
+                      compact={width < 560}
+                    />
+                    <View style={styles.menuItemInfo}>
+                      <Text style={styles.menuItemName}>{item.name}</Text>
+                      {item.description ? (
+                        <Text style={styles.menuItemDescription}>{item.description}</Text>
+                      ) : null}
+                    </View>
+                  </Pressable>
                   <View style={styles.menuItemActions}>
                     {dietaryTags.length ? (
                       <View style={styles.dietaryBadge}>
                         <Text style={styles.dietaryBadgeText}>{dietaryTags.join(' · ')}</Text>
+                      </View>
+                    ) : null}
+                    {!item.availability ? (
+                      <View style={styles.unavailableBadge}>
+                        <Text style={styles.unavailableBadgeText}>Unavailable</Text>
                       </View>
                     ) : null}
                     <Text style={styles.menuItemPrice}>${item.price.toFixed(2)}</Text>
@@ -329,12 +363,7 @@ export default function OrderReviewScreen() {
                         <Text style={styles.addButtonText}>+ Add</Text>
                       </Pressable>
                     ) : (
-                      <>
-                        <View style={styles.unavailableBadge}>
-                          <Text style={styles.unavailableBadgeText}>Unavailable</Text>
-                        </View>
-                        <Text style={styles.soldOutText}>Sold out</Text>
-                      </>
+                      <Text style={styles.soldOutText}>Sold out</Text>
                     )}
                   </View>
                 </View>
@@ -450,14 +479,6 @@ export default function OrderReviewScreen() {
                 multiline
                 textAlignVertical="top"
                 style={styles.notesInput}
-              />
-              <TextInput
-                accessibilityLabel="Order special request"
-                value={specialRequest}
-                onChangeText={setSpecialRequest}
-                placeholder="Optional special request"
-                placeholderTextColor={colors.textMuted}
-                style={styles.requestInput}
               />
             </View>
           </View>
@@ -606,7 +627,8 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.sm,
   },
   lastMenuItemRow: { borderBottomWidth: 0 },
-  menuItemInfo: { flex: 1, minWidth: 120, gap: theme.spacing.xs },
+  menuItemDetails: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
+  menuItemInfo: { flex: 1, minWidth: 0, gap: theme.spacing.xs },
   menuItemName: { color: colors.beanDarkBlue, fontFamily: theme.fonts.bold, fontSize: 16 },
   menuItemDescription: { color: colors.beanMidBlue, fontFamily: theme.fonts.regular, fontSize: 13 },
   menuItemActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: theme.spacing.sm },

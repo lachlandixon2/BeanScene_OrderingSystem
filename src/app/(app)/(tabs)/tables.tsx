@@ -3,7 +3,6 @@ import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from
 import { router } from 'expo-router';
 
 import { AppButton } from '../../../components/ui/AppButton';
-import { AppCard } from '../../../components/ui/AppCard';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { LoadingIndicator } from '../../../components/ui/LoadingIndicator';
 import { RetryableError } from '../../../components/ui/RetryableError';
@@ -123,7 +122,7 @@ export default function TablesScreen() {
         }}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={textStyles.headingLarge}>Tables</Text>
+            <Text style={textStyles.headingLarge}>Select a table</Text>
             <View style={styles.sectionFilters}>
               {TABLE_SECTIONS.map((section) => (
                 <AppButton
@@ -135,22 +134,6 @@ export default function TablesScreen() {
                 />
               ))}
             </View>
-            <AppCard style={styles.selectionCard}>
-              <Text style={textStyles.subHeading}>Selected table</Text>
-              {selectedTable ? (
-                <Text style={textStyles.bodyLarge}>
-                  Table {selectedTable.tableCode} - {selectedTable.section}
-                </Text>
-              ) : (
-                <Text style={styles.muted}>No table selected</Text>
-              )}
-              <AppButton
-                label="Clear selection"
-                variant="secondary"
-                disabled={!selectedTable}
-                onPress={() => selectTable(null)}
-              />
-            </AppCard>
             {loading ? <LoadingIndicator label="Loading tables..." /> : null}
             {error ? (
               <RetryableError
@@ -187,7 +170,10 @@ export default function TablesScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Table ${item.tableCode}, ${item.section}, ${item.status}`}
               disabled={!selectable}
-              onPress={() => selectTable(item)}
+              onPress={() => {
+                selectTable(item);
+                router.push('/(app)/order');
+              }}
               style={({ pressed }) => [
                 styles.tableCard,
                 selected ? styles.selectedCard : null,
@@ -208,15 +194,6 @@ export default function TablesScreen() {
           );
         }}
       />
-      {selectedTable ? (
-        <View style={styles.floatingAction}>
-          <AppButton
-            label={`Continue with Table ${selectedTable.tableCode}`}
-            onPress={() => router.push('/(app)/order')}
-            style={styles.floatingButton}
-          />
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -226,14 +203,11 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   content: {
     padding: theme.spacing.xl,
-    paddingBottom: 112,
     gap: theme.spacing.md,
   },
   header: { gap: theme.spacing.md },
   sectionFilters: { flexDirection: 'row', gap: theme.spacing.sm },
   sectionFilter: { flex: 1, paddingHorizontal: theme.spacing.sm },
-  selectionCard: { gap: theme.spacing.sm },
-  muted: { color: colors.textMuted, fontFamily: theme.fonts.regular, fontSize: 16 },
   columnWrapper: { gap: theme.spacing.md },
   tableCard: {
     flex: 1,
@@ -255,20 +229,4 @@ const styles = StyleSheet.create({
   errorText: { color: colors.danger, fontFamily: theme.fonts.bold, fontSize: 13 },
   paginationText: { color: colors.textMuted, textAlign: 'center', fontSize: 13 },
   footer: { gap: theme.spacing.md },
-  floatingAction: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: theme.spacing.md,
-    alignItems: 'center',
-  },
-  floatingButton: {
-    width: '75%',
-    maxWidth: 360,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 5,
-    elevation: 6,
-  },
 });
